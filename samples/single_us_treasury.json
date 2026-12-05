@@ -1,0 +1,55 @@
+{
+  "request_id": "UST-5Y-2026",
+  "instrument": {
+    "instrument_id": "US912828ZT04",
+    "face_value": "1000.00",
+    "coupon_rate": "0.0450",
+    "frequency": "SEMI_ANNUAL",
+    "issue_date": "2024-02-15",
+    "dated_date": "2024-02-15",
+    "maturity_date": "2029-02-15",
+    "day_count": "ACT_ACT_ISDA",
+    "business_day_convention": "MODIFIED_FOLLOWING",
+    "calendar_id": "US_SIFMA",
+    "end_of_month": false,
+    "stub_convention": "AUTO",
+    "settlement_days": 1,
+    "currency": "USD"
+  },
+  "market_data": {
+    "valuation_date": "2026-06-15",
+    "curve": {
+      "curve_id": "USD_GOVT_20260615",
+      "reference_date": "2026-06-15",
+      "curve_type": "ZERO_RATES",
+      "day_count": "ACT_365_FIXED",
+      "compounding": "CONTINUOUS",
+      "interpolation": "LOG_LINEAR_DF",
+      "extrapolation": "FLAT_FORWARD",
+      "max_age_days": 3,
+      "points": [
+        { "tenor_years": "0.5", "value": "0.0410" },
+        { "tenor_years": "1.0", "value": "0.0420" },
+        { "tenor_years": "2.0", "value": "0.0435" },
+        { "tenor_years": "3.0", "value": "0.0445" },
+        { "tenor_years": "5.0", "value": "0.0460" }
+      ]
+    }
+  },
+  "yield_compounding": "PERIODIC",
+  "compute_ytm": true,
+  "compute_risk": true,
+  "compute_elasticity": true,
+  "include_cashflows": true,
+  "demand_curve": {
+    "model": "SCHEDULE_LOG_LINEAR",
+    "basis": "CLEAN_PRICE",
+    "price_is_per_100": true,
+    "points": [
+      { "price": "95.00", "quantity": "150000" },
+      { "price": "99.00", "quantity": "110000" },
+      { "price": "101.00", "quantity": "92000" },
+      { "price": "105.00", "quantity": "65000" }
+    ]
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "requests": [
+    {
+      "request_id": "CORP-US-30360",
+      "instrument": {
+        "instrument_id": "CORP_ABC_5.25_2031",
+        "face_value": "1000",
+        "coupon_rate": "0.0525",
+        "frequency": "SEMI_ANNUAL",
+        "issue_date": "2026-01-15",
+        "dated_date": "2026-01-15",
+        "maturity_date": "2031-01-15",
+        "day_count": "30_360_US",
+        "business_day_convention": "MODIFIED_FOLLOWING",
+        "calendar_id": "US_SIFMA",
+        "settlement_days": 2,
+        "currency": "USD"
+      },
+      "market_data": {
+        "valuation_date": "2026-04-10",
+        "market_yield": "0.0540"
+      },
+      "yield_compounding": "PERIODIC",
+      "compute_ytm": true,
+      "compute_risk": true,
+      "include_cashflows": false
+    },
+    {
+      "request_id": "EURO-EOM-STUB",
+      "instrument": {
+        "instrument_id": "XS_EURO_3.80_2030",
+        "face_value": "1000",
+        "coupon_rate": "0.0380",
+        "frequency": "ANNUAL",
+        "issue_date": "2025-11-15",
+        "dated_date": "2025-11-15",
+        "maturity_date": "2030-02-28",
+        "day_count": "30E_360",
+        "business_day_convention": "FOLLOWING",
+        "calendar_id": "TARGET2",
+        "end_of_month": true,
+        "stub_convention": "SHORT_FRONT",
+        "settlement_days": 2,
+        "currency": "EUR"
+      },
+      "market_data": {
+        "valuation_date": "2026-05-04",
+        "curve": {
+          "curve_id": "EUR_DISCOUNT_20260504",
+          "reference_date": "2026-05-04",
+          "curve_type": "DISCOUNT_FACTORS",
+          "day_count": "ACT_365_FIXED",
+          "interpolation": "LOG_LINEAR_DF",
+          "points": [
+            { "tenor_years": "1.0", "value": "0.9685000000" },
+            { "tenor_years": "2.0", "value": "0.9352000000" },
+            { "tenor_years": "5.0", "value": "0.8380000000" }
+          ]
+        }
+      },
+      "yield_compounding": "ANNUAL",
+      "compute_ytm": true,
+      "compute_risk": true,
+      "include_cashflows": false
+    },
+    {
+      "request_id": "ZERO-SOV-PRICE2YTM",
+      "instrument": {
+        "instrument_id": "IN_TBILL_ZERO_2028",
+        "face_value": "100000",
+        "coupon_rate": "0",
+        "frequency": "ZERO",
+        "issue_date": "2026-01-01",
+        "dated_date": "2026-01-01",
+        "maturity_date": "2028-01-01",
+        "day_count": "ACT_365_FIXED",
+        "business_day_convention": "UNADJUSTED",
+        "calendar_id": "WEEKEND_ONLY",
+        "settlement_days": 1,
+        "currency": "INR"
+      },
+      "market_data": {
+        "valuation_date": "2026-06-01",
+        "market_price": "90.25",
+        "price_quote_convention": "DIRTY",
+        "price_is_per_100": true
+      },
+      "yield_compounding": "PERIODIC",
+      "yield_compounding_frequency": 2,
+      "compute_ytm": true,
+      "compute_risk": true,
+      "include_cashflows": false
+    },
+    {
+      "request_id": "QTR-LONGBACK-ELAST",
+      "instrument": {
+        "instrument_id": "FRN_FIXED_ALT_2029",
+        "face_value": "1000",
+        "coupon_rate": "0.0600",
+        "frequency": "QUARTERLY",
+        "issue_date": "2026-01-15",
+        "dated_date": "2026-01-15",
+        "maturity_date": "2029-02-28",
+        "day_count": "ACT_360",
+        "business_day_convention": "PRECEDING",
+        "calendar_id": "US_NYSE",
+        "stub_convention": "LONG_BACK",
+        "settlement_days": 2,
+        "currency": "USD"
+      },
+      "market_data": {
+        "valuation_date": "2026-07-01",
+        "market_yield": "0.0550"
+      },
+      "yield_compounding": "PERIODIC",
+      "compute_ytm": true,
+      "compute_risk": true,
+      "compute_elasticity": true,
+      "include_cashflows": false,
+      "demand_curve": {
+        "model": "LINEAR",
+        "basis": "CLEAN_PRICE",
+        "price_is_per_100": true,
+        "scale_param": "50000",
+        "slope_param": "350"
+      }
+    },
+    {
+      "request_id": "MTH-POWER-ELAST",
+      "instrument": {
+        "instrument_id": "MTH_NOTE_2028",
+        "face_value": "1000",
+        "coupon_rate": "0.0480",
+        "frequency": "MONTHLY",
+        "issue_date": "2026-02-28",
+        "dated_date": "2026-02-28",
+        "maturity_date": "2028-02-29",
+        "day_count": "ACT_ACT_ISDA",
+        "business_day_convention": "MODIFIED_PRECEDING",
+        "calendar_id": "WEEKEND_ONLY",
+        "end_of_month": true,
+        "settlement_days": 0,
+        "currency": "USD"
+      },
+      "market_data": {
+        "valuation_date": "2026-03-31",
+        "market_yield": "0.0480"
+      },
+      "yield_compounding": "CONTINUOUS",
+      "compute_ytm": true,
+      "compute_risk": true,
+      "compute_elasticity": true,
+      "include_cashflows": false,
+      "demand_curve": {
+        "model": "POWER_LAW",
+        "basis": "DIRTY_PRICE",
+        "price_is_per_100": true,
+        "scale_param": "1000000",
+        "slope_param": "-1.35"
+      }
+    }
+  ]
+}

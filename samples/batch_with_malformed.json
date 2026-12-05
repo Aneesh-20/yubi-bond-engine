@@ -1,0 +1,104 @@
+{
+  "requests": [
+    {
+      "request_id": "VALID-FIRST",
+      "instrument": {
+        "instrument_id": "BOND_OK_1",
+        "face_value": "1000",
+        "coupon_rate": "0.05",
+        "frequency": "SEMI_ANNUAL",
+        "issue_date": "2026-01-15",
+        "dated_date": "2026-01-15",
+        "maturity_date": "2031-01-15",
+        "day_count": "30_360_US"
+      },
+      "market_data": {
+        "valuation_date": "2026-01-15",
+        "settlement_date": "2026-01-15",
+        "market_yield": "0.05"
+      },
+      "include_cashflows": false
+    },
+    {
+      "request_id": "BAD-ARBITRAGE-CURVE",
+      "instrument": {
+        "instrument_id": "BOND_BAD_CURVE",
+        "face_value": "1000",
+        "coupon_rate": "0.04",
+        "frequency": "ANNUAL",
+        "issue_date": "2026-01-15",
+        "dated_date": "2026-01-15",
+        "maturity_date": "2029-01-15",
+        "day_count": "ACT_365_FIXED"
+      },
+      "market_data": {
+        "valuation_date": "2026-01-15",
+        "curve": {
+          "curve_id": "NON_MONO_CURVE",
+          "reference_date": "2026-01-15",
+          "curve_type": "DISCOUNT_FACTORS",
+          "points": [
+            { "tenor_years": "1.0", "value": "0.95" },
+            { "tenor_years": "2.0", "value": "0.98" }
+          ]
+        }
+      }
+    },
+    {
+      "request_id": "BAD-MISSING-DEMAND",
+      "instrument": {
+        "instrument_id": "BOND_NO_DEMAND",
+        "face_value": "1000",
+        "coupon_rate": "0.05",
+        "frequency": "ANNUAL",
+        "issue_date": "2026-01-15",
+        "dated_date": "2026-01-15",
+        "maturity_date": "2028-01-15",
+        "day_count": "ACT_365_FIXED"
+      },
+      "market_data": {
+        "valuation_date": "2026-01-15",
+        "market_yield": "0.05"
+      },
+      "compute_elasticity": true
+    },
+    {
+      "request_id": "BAD-INCOHERENT-STUB",
+      "instrument": {
+        "instrument_id": "BOND_BAD_STUB",
+        "face_value": "1000",
+        "coupon_rate": "0.05",
+        "frequency": "SEMI_ANNUAL",
+        "issue_date": "2026-01-15",
+        "dated_date": "2026-01-15",
+        "maturity_date": "2028-01-15",
+        "first_coupon_date": "2026-04-01",
+        "penultimate_coupon_date": "2027-11-15",
+        "day_count": "30_360_US"
+      },
+      "market_data": {
+        "valuation_date": "2026-01-15",
+        "market_yield": "0.05"
+      }
+    },
+    {
+      "request_id": "VALID-LAST",
+      "instrument": {
+        "instrument_id": "BOND_OK_2",
+        "face_value": "1000",
+        "coupon_rate": "0",
+        "frequency": "ZERO",
+        "issue_date": "2026-01-15",
+        "dated_date": "2026-01-15",
+        "maturity_date": "2028-01-15",
+        "day_count": "ACT_365_FIXED"
+      },
+      "market_data": {
+        "valuation_date": "2026-01-15",
+        "settlement_date": "2026-01-15",
+        "market_yield": "0.06"
+      },
+      "include_cashflows": false
+    }
+  ]
+}
