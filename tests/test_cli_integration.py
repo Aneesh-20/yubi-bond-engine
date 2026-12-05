@@ -86,7 +86,7 @@ class TestCLIIntegration(unittest.TestCase):
         status, ctype, body = dispatch_http_request("GET", "/")
         self.assertEqual(status, 200)
         self.assertIn("text/html", ctype)
-        self.assertIn("Yubi High-Precision Bond Pricing Engine", body.decode("utf-8"))
+        self.assertIn("Yubi Fixed-Income Valuation Desk", body.decode("utf-8"))
 
         status, _, body = dispatch_http_request("GET", "/api/samples")
         self.assertEqual(status, 200)
@@ -99,6 +99,11 @@ class TestCLIIntegration(unittest.TestCase):
         data = json.loads(body.decode("utf-8"))
         self.assertEqual(data["status"], "OK")
         self.assertEqual(data["request_id"], "UST-5Y-2026")
+
+        status, _, body = dispatch_http_request("POST", "/api/sweep", payload)
+        self.assertEqual(status, 200)
+        sweep = json.loads(body.decode("utf-8"))
+        self.assertGreater(len(sweep["points"]), 10)
 
 
 if __name__ == "__main__":
