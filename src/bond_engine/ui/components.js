@@ -169,7 +169,7 @@ export function renderBatchTable(container, batch) {
         <tr>
           <td class="mono"><strong>${escapeHtml(item.request_id)}</strong></td>
           <td><span class="badge badge-err">${escapeHtml(err.code || "ERROR")}</span></td>
-          <td colspan="8" style="text-align:left; color:#e6bcbc; white-space:normal;">${escapeHtml(err.message || "Request failed")}</td>
+          <td colspan="8" style="text-align:left; color:#8f1d25; white-space:normal;">${escapeHtml(err.message || "Request failed")}</td>
         </tr>`;
     })
     .join("");

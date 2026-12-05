@@ -91,7 +91,7 @@ class TestCLIIntegration(unittest.TestCase):
         status, ctype, body = dispatch_http_request("GET", "/assets/styles.css")
         self.assertEqual(status, 200)
         self.assertIn("text/css", ctype)
-        self.assertIn("--bg-obsidian", body.decode("utf-8"))
+        self.assertIn("--bg-canvas", body.decode("utf-8"))
 
         status, ctype, body = dispatch_http_request("GET", "/assets/app.js")
         self.assertEqual(status, 200)

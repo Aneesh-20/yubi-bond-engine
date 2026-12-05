@@ -2,12 +2,12 @@
  * Restrained institutional SVG charts for price-yield convexity, shock ladder, and cash flows.
  */
 
-const GOLD = "#c8a96e";
-const GOLD_SOFT = "#e0c896";
-const SLATE = "#6e8eb8";
-const GRID = "rgba(212, 206, 192, 0.10)";
-const AXIS = "rgba(212, 206, 192, 0.24)";
-const LABEL = "#8f98ab";
+const GOLD = "#9a7432";
+const GOLD_DEEP = "#7d5c22";
+const SLATE = "#2e4d7b";
+const GRID = "rgba(20, 24, 32, 0.08)";
+const AXIS = "rgba(20, 24, 32, 0.22)";
+const LABEL = "#5c6475";
 
 export function renderPvYieldChart(container, points, currentYtm) {
   if (!points || !points.length) {
@@ -59,9 +59,9 @@ export function renderPvYieldChart(container, points, currentYtm) {
       <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="${AXIS}" />
       <line x1="${curX.toFixed(1)}" y1="${padT}" x2="${curX.toFixed(1)}" y2="${H - padB}" stroke="${GOLD}" stroke-dasharray="3 3" opacity="0.55" />
       <path d="${pathD}" fill="none" stroke="${SLATE}" stroke-width="2.2" stroke-linecap="round" />
-      <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.5" fill="${GOLD}" stroke="#070b12" stroke-width="1.5" />
+      <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.5" fill="${GOLD}" stroke="#ffffff" stroke-width="1.5" />
       <text x="${padL}" y="${H - 9}" fill="${LABEL}" font-size="10" font-family="ui-monospace, monospace">${minX.toFixed(2)}%</text>
-      <text x="${curX.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="${GOLD_SOFT}" font-size="10" font-family="ui-monospace, monospace">${curPct.toFixed(2)}%</text>
+      <text x="${curX.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="${GOLD_DEEP}" font-size="10" font-weight="600" font-family="ui-monospace, monospace">${curPct.toFixed(2)}%</text>
       <text x="${W - padR}" y="${H - 9}" text-anchor="end" fill="${LABEL}" font-size="10" font-family="ui-monospace, monospace">${maxX.toFixed(2)}%</text>
       <text x="${padL - 7}" y="${padT + 8}" text-anchor="end" fill="${LABEL}" font-size="10" font-family="ui-monospace, monospace">${hiY.toFixed(1)}</text>
       <text x="${padL - 7}" y="${H - padB}" text-anchor="end" fill="${LABEL}" font-size="10" font-family="ui-monospace, monospace">${loY.toFixed(1)}</text>
