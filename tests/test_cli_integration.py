@@ -86,7 +86,19 @@ class TestCLIIntegration(unittest.TestCase):
         status, ctype, body = dispatch_http_request("GET", "/")
         self.assertEqual(status, 200)
         self.assertIn("text/html", ctype)
-        self.assertIn("Yubi Fixed-Income Valuation Desk", body.decode("utf-8"))
+        self.assertIn("High-Precision Bond Pricing Engine", body.decode("utf-8"))
+
+        status, ctype, body = dispatch_http_request("GET", "/assets/styles.css")
+        self.assertEqual(status, 200)
+        self.assertIn("text/css", ctype)
+        self.assertIn("--bg-obsidian", body.decode("utf-8"))
+
+        status, ctype, body = dispatch_http_request("GET", "/assets/app.js")
+        self.assertEqual(status, 200)
+        self.assertIn("application/javascript", ctype)
+
+        status, _, _ = dispatch_http_request("GET", "/assets/../errors.py")
+        self.assertEqual(status, 404)
 
         status, _, body = dispatch_http_request("GET", "/api/samples")
         self.assertEqual(status, 200)

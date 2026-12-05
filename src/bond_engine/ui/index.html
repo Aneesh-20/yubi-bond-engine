@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yubi Fixed-Income Valuation — High-Precision Bond Pricing Engine</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#workspace-main">Skip to valuation workspace</a>
+
+  <div class="app-frame">
+    <!-- Slim Institutional Navigation Rail -->
+    <aside class="nav-rail" aria-label="Workspace navigation">
+      <div class="rail-top">
+        <div class="brand-mark" aria-hidden="true">Y</div>
+        <div class="rail-brand-text">
+          <span class="rail-eyebrow">YUBI CAPITAL</span>
+          <span class="rail-name">Fixed Income</span>
+        </div>
+      </div>
+
+      <nav class="rail-nav" aria-label="Primary views">
+        <button type="button" class="rail-link is-active" data-view="valuation" aria-current="page">
+          <span class="rail-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M3 15.5h14M4.5 12.5l4-4 3 2.5 4-5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="rail-label">Valuation Desk</span>
+        </button>
+        <button type="button" class="rail-link" data-view="schedule">
+          <span class="rail-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="4" width="14" height="13" rx="1.5"/>
+              <path d="M3 8.5h14M7.5 8.5v8.5M12.5 8.5v8.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="rail-label">Schedule &amp; Batch</span>
+        </button>
+        <button type="button" class="rail-link" data-view="json">
+          <span class="rail-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M7 5.5L3.5 10 7 14.5M13 5.5L16.5 10 13 14.5M11 4.5l-2 11" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="rail-label">Canonical JSON</span>
+        </button>
+      </nav>
+
+      <div class="rail-presets">
+        <div class="rail-section-label">Reference Books</div>
+        <button type="button" class="preset-link" data-sample="single_us_treasury.json">
+          <span>US Treasury 5Y</span>
+          <small>Curve · Elasticity</small>
+        </button>
+        <button type="button" class="preset-link" data-sample="batch_mixed_conventions.json">
+          <span>Mixed 5-Bond Batch</span>
+          <small>Multi-Convention</small>
+        </button>
+        <button type="button" class="preset-link" data-sample="batch_with_malformed.json">
+          <span>Adversarial Isolation</span>
+          <small>Error Containment</small>
+        </button>
+      </div>
+
+      <div class="rail-footer">
+        <div class="spec-row"><span>Precision</span><strong>50-digit Decimal</strong></div>
+        <div class="spec-row"><span>Rounding</span><strong>ROUND_HALF_UP</strong></div>
+        <div class="spec-row"><span>Binary Float</span><strong>Prohibited</strong></div>
+      </div>
+    </aside>
+
+    <!-- Primary Editorial Content Area -->
+    <div class="main-column">
+      <header class="masthead">
+        <div class="masthead-title-group">
+          <div class="masthead-kicker">FIXED-INCOME ANALYTICS · PROBLEM 1</div>
+          <h1>High-Precision Bond Pricing Engine</h1>
+        </div>
+
+        <div class="masthead-meta">
+          <div class="meta-cell">
+            <span class="meta-label">Valuation Date</span>
+            <strong id="headerValDate" class="meta-value tabular">2026-06-15</strong>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Settlement Date</span>
+            <strong id="headerSettleDate" class="meta-value tabular">—</strong>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Engine Status</span>
+            <span id="engineStatus" class="status-indicator">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="engineStatusText">Connecting</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main id="workspace-main" class="workspace">
+        <!-- Input Column -->
+        <section class="panel input-panel" aria-labelledby="input-panel-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="input-panel-title" class="panel-title">Instrument &amp; Market Specification</h2>
+              <p class="panel-subtitle">Explicit conventions — press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> to price</p>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Input mode">
+              <button id="tabFormBtn" type="button" role="tab" aria-selected="true" class="seg-btn is-active" data-input-tab="form">Term Sheet</button>
+              <button id="tabJsonBtn" type="button" role="tab" aria-selected="false" class="seg-btn" data-input-tab="json">Raw JSON</button>
+            </div>
+          </div>
+
+          <form id="bondForm" class="bond-form" novalidate>
+            <!-- Section 1: Bond Terms -->
+            <fieldset class="form-section">
+              <legend>01 · Bond Terms</legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="f_inst_id">Instrument Identifier</label>
+                  <input id="f_inst_id" name="instrument_id" type="text" value="US912828ZT04" required />
+                </div>
+                <div class="field-split">
+                  <div class="field ccy-field">
+                    <label for="f_ccy">CCY</label>
+                    <input id="f_ccy" name="currency" type="text" maxlength="6" value="USD" />
+                  </div>
+                  <div class="field">
+                    <label for="f_face">Face Value</label>
+                    <input id="f_face" name="face_value" type="text" inputmode="decimal" value="1000.00" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f_coupon">Coupon Rate <span class="hint">(0.045 = 4.50%)</span></label>
+                  <input id="f_coupon" name="coupon_rate" type="text" inputmode="decimal" value="0.0450" />
+                </div>
+                <div class="field">
+                  <label for="f_freq">Coupon Frequency</label>
+                  <select id="f_freq" name="frequency">
+                    <option value="SEMI_ANNUAL" selected>Semi-Annual (2×)</option>
+                    <option value="ANNUAL">Annual (1×)</option>
+                    <option value="QUARTERLY">Quarterly (4×)</option>
+                    <option value="MONTHLY">Monthly (12×)</option>
+                    <option value="ZERO">Zero-Coupon</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Section 2: Date & Conventions -->
+            <fieldset class="form-section">
+              <legend>02 · Dates &amp; Conventions</legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="f_issue">Issue / Dated Date</label>
+                  <input id="f_issue" name="issue_date" type="date" value="2024-02-15" />
+                </div>
+                <div class="field">
+                  <label for="f_maturity">Maturity Date</label>
+                  <input id="f_maturity" name="maturity_date" type="date" value="2029-02-15" />
+                </div>
+                <div class="field">
+                  <label for="f_dc">Day-Count Basis</label>
+                  <select id="f_dc" name="day_count">
+                    <option value="ACT_ACT_ISDA" selected>Actual/Actual (ISDA)</option>
+                    <option value="ACT_365_FIXED">Actual/365 Fixed</option>
+                    <option value="ACT_360">Actual/360</option>
+                    <option value="30_360_US">30/360 (US)</option>
+                    <option value="30E_360">30E/360 (Eurobond)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f_bdc">Business-Day Adjustment</label>
+                  <select id="f_bdc" name="business_day_convention">
+                    <option value="MODIFIED_FOLLOWING" selected>Modified Following</option>
+                    <option value="FOLLOWING">Following</option>
+                    <option value="PRECEDING">Preceding</option>
+                    <option value="MODIFIED_PRECEDING">Modified Preceding</option>
+                    <option value="UNADJUSTED">Unadjusted</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f_cal">Holiday Calendar</label>
+                  <select id="f_cal" name="calendar_id">
+                    <option value="US_SIFMA" selected>US SIFMA</option>
+                    <option value="US_NYSE">US NYSE</option>
+                    <option value="TARGET2">TARGET2 (EUR)</option>
+                    <option value="WEEKEND_ONLY">Weekend Only</option>
+                    <option value="NONE">Unrestricted (None)</option>
+                  </select>
+                </div>
+                <div class="field-split">
+                  <div class="field">
+                    <label for="f_stub">Stub Rule</label>
+                    <select id="f_stub" name="stub_convention">
+                      <option value="AUTO" selected>Auto</option>
+                      <option value="SHORT_FRONT">Short Front</option>
+                      <option value="LONG_FRONT">Long Front</option>
+                      <option value="SHORT_BACK">Short Back</option>
+                      <option value="LONG_BACK">Long Back</option>
+                    </select>
+                  </div>
+                  <div class="field settle-field">
+                    <label for="f_settle_days">Settle Lag</label>
+                    <input id="f_settle_days" name="settlement_days" type="number" min="0" max="30" value="1" />
+                  </div>
+                </div>
+              </div>
+              <label class="toggle-row" for="f_eom">
+                <input id="f_eom" name="end_of_month" type="checkbox" />
+                <span>Preserve End-of-Month (EOM) schedule dates</span>
+              </label>
+            </fieldset>
+
+            <!-- Section 3: Market Data -->
+            <fieldset class="form-section">
+              <legend>03 · Market Data</legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="f_val_date">Valuation Date</label>
+                  <input id="f_val_date" name="valuation_date" type="date" value="2026-06-15" />
+                </div>
+                <div class="field">
+                  <label for="f_quote_mode">Valuation Anchor</label>
+                  <select id="f_quote_mode" name="quote_mode">
+                    <option value="YIELD" selected>Market Yield</option>
+                    <option value="CLEAN_PRICE">Clean Price (per 100)</option>
+                    <option value="DIRTY_PRICE">Dirty Price (per 100)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label id="f_quote_label" for="f_quote_val">Market Yield <span class="hint">(decimal)</span></label>
+                  <input id="f_quote_val" name="quote_value" type="text" inputmode="decimal" value="0.0445" />
+                </div>
+                <div class="field">
+                  <label for="f_comp">Yield Compounding</label>
+                  <select id="f_comp" name="yield_compounding">
+                    <option value="PERIODIC" selected>Periodic (Bond Freq)</option>
+                    <option value="ANNUAL">Annual</option>
+                    <option value="CONTINUOUS">Continuous</option>
+                    <option value="SIMPLE">Simple</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Section 4: Pricing & Elasticity Controls -->
+            <fieldset class="form-section">
+              <legend>04 · Pricing &amp; Elasticity Controls</legend>
+              <div class="controls-inline">
+                <label class="toggle-row" for="f_use_elast">
+                  <input id="f_use_elast" name="compute_elasticity" type="checkbox" checked />
+                  <span>Evaluate Price Elasticity of Demand</span>
+                </label>
+                <div class="field bump-field">
+                  <label for="f_bump_bps">Bump (bps)</label>
+                  <input id="f_bump_bps" name="bump_bps" type="text" inputmode="decimal" value="1" />
+                </div>
+              </div>
+
+              <div id="elastFields" class="field-grid" style="margin-top: 10px;">
+                <div class="field">
+                  <label for="f_elast_model">Demand Function</label>
+                  <select id="f_elast_model" name="demand_model">
+                    <option value="POWER_LAW" selected>Power Law (Q = A · P^ε)</option>
+                    <option value="LINEAR">Linear (Q = a − b · P)</option>
+                  </select>
+                </div>
+                <div class="field-split">
+                  <div class="field">
+                    <label for="f_elast_a" id="f_elast_a_lbl">Scale A</label>
+                    <input id="f_elast_a" name="scale_param" type="text" inputmode="decimal" value="1000000" />
+                  </div>
+                  <div class="field">
+                    <label for="f_elast_b" id="f_elast_b_lbl">Elasticity ε</label>
+                    <input id="f_elast_b" name="slope_param" type="text" inputmode="decimal" value="-1.45" />
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button id="submitFormBtn" type="submit" class="btn-primary">Execute Valuation</button>
+              <button id="syncJsonBtn" type="button" class="btn-ghost">Inspect as JSON</button>
+            </div>
+          </form>
+
+          <div id="jsonPanel" class="json-panel hidden">
+            <label for="inputJson" class="json-editor-label">Request / Batch JSON Payload</label>
+            <textarea id="inputJson" spellcheck="false" aria-label="Request or batch JSON payload"></textarea>
+            <div class="form-actions">
+              <button id="submitJsonBtn" type="button" class="btn-primary">Execute JSON Payload</button>
+              <button id="formatJsonBtn" type="button" class="btn-ghost">Format</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Results Column -->
+        <section class="panel results-panel" aria-live="polite" aria-labelledby="dashTitle">
+          <div class="panel-header results-header">
+            <div>
+              <div class="results-eyebrow" id="dashEyebrow">VALUATION SUMMARY</div>
+              <h2 id="dashTitle" class="panel-title-lg">Initializing Valuation Engine…</h2>
+              <p id="dashSub" class="panel-subtitle"></p>
+            </div>
+            <div class="results-status-wrap">
+              <span id="runStateBadge" class="badge badge-neutral">IDLE</span>
+            </div>
+          </div>
+
+          <div id="errorBanner" class="state-banner error-state hidden" role="alert"></div>
+          <div id="emptyState" class="state-banner empty-state hidden">
+            <h3>No Valuation Output</h3>
+            <p>Configure bond terms on the left or select a reference book to compute deterministic pricing and risk metrics.</p>
+          </div>
+
+          <div id="kpiGrid" class="kpi-grid"></div>
+
+          <!-- View 1: Valuation Overview -->
+          <div id="viewValuation" class="view-pane">
+            <div id="chartsSection" class="charts-grid">
+              <article class="chart-card">
+                <div class="chart-head">
+                  <div>
+                    <h3>Price–Yield Convexity Curve</h3>
+                    <p>Exact 50-digit Decimal sweep (±300 bps)</p>
+                  </div>
+                  <span id="pvChartNote" class="chart-stat tabular"></span>
+                </div>
+                <div id="pvChart" class="chart-canvas"></div>
+              </article>
+
+              <article class="chart-card">
+                <div class="chart-head">
+                  <div>
+                    <h3>Yield Shock Ladder</h3>
+                    <p>Dirty price Δ across parallel rate shifts</p>
+                  </div>
+                  <span class="chart-stat">PV Sensitivity</span>
+                </div>
+                <div id="shockChart" class="chart-canvas"></div>
+              </article>
+
+              <article class="chart-card chart-card-wide">
+                <div class="chart-head">
+                  <div>
+                    <h3>Cash-Flow Horizon</h3>
+                    <p>Scheduled coupon and principal obligations</p>
+                  </div>
+                  <span id="cfChartNote" class="chart-stat tabular"></span>
+                </div>
+                <div id="cfChart" class="chart-canvas"></div>
+              </article>
+            </div>
+          </div>
+
+          <!-- View 2: Schedule / Batch Table -->
+          <div id="viewSchedule" class="view-pane hidden">
+            <div class="table-toolbar">
+              <h3 id="tableTitle" class="section-heading">Cash-Flow Schedule</h3>
+              <span id="tableMeta" class="panel-subtitle tabular"></span>
+            </div>
+            <div id="tableWrap" class="table-wrap"></div>
+          </div>
+
+          <!-- View 3: Canonical JSON Output -->
+          <div id="viewJson" class="view-pane hidden">
+            <div class="table-toolbar">
+              <h3 class="section-heading">Canonical Deterministic JSON Output</h3>
+              <button id="copyOutputBtn" type="button" class="btn-ghost btn-sm">Copy JSON</button>
+            </div>
+            <pre id="outputJson" class="json-output"></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>
