@@ -1,6 +1,6 @@
 Submission Header: Problem 1 - High-Precision Bond Pricing Engine
-Candidate Name: [Full Name]
-Institution & Roll Identifier: [College Name | Roll Number]
+Candidate Name: ANEESH THUMMALA NARENDARAN
+Institution & Roll Identifier: VIT-AP | 23BCE9311
 GitHub Repository Link: https://github.com/Aneesh-20/yubi-bond-engine
 Target Commit Hash: [Exact 7-to-40 character SHA]
 
