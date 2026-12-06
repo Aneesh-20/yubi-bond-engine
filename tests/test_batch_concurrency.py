@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from benchmarks.run_benchmark import generate_synthetic_requests
+from tests.benchmark import generate_synthetic_requests
 from bond_engine.batch import evaluate_raw_batch
 
 

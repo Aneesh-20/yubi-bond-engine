@@ -31,31 +31,31 @@ class TestCLIIntegration(unittest.TestCase):
         )
 
     def test_sample_single_and_batches(self) -> None:
-        r1 = self._run_cli(["--input", "samples/single_us_treasury.json", "--summary"])
+        r1 = self._run_cli(["--input", "src/bond_engine/samples/single_us_treasury.json", "--summary"])
         self.assertEqual(r1.returncode, 0, r1.stderr)
         p1 = json.loads(r1.stdout)
         self.assertEqual(p1["status"], "OK")
         self.assertIn("Request UST-5Y-2026", r1.stderr)
 
-        r2 = self._run_cli(["--input", "samples/batch_mixed_conventions.json", "--workers", "2", "--summary"])
+        r2 = self._run_cli(["--input", "src/bond_engine/samples/batch_mixed_conventions.json", "--workers", "2", "--summary"])
         self.assertEqual(r2.returncode, 0, r2.stderr)
         p2 = json.loads(r2.stdout)
         self.assertEqual(p2["total"], 5)
         self.assertEqual(p2["succeeded"], 5)
         self.assertEqual(p2["failed"], 0)
 
-        r3 = self._run_cli(["--input", "samples/batch_with_malformed.json", "--workers", "2"])
+        r3 = self._run_cli(["--input", "src/bond_engine/samples/batch_with_malformed.json", "--workers", "2"])
         self.assertEqual(r3.returncode, 0, r3.stderr)
         p3 = json.loads(r3.stdout)
         self.assertEqual(p3["total"], 5)
         self.assertEqual(p3["succeeded"], 2)
         self.assertEqual(p3["failed"], 3)
 
-        r3_strict = self._run_cli(["--input", "samples/batch_with_malformed.json", "--strict"])
+        r3_strict = self._run_cli(["--input", "src/bond_engine/samples/batch_with_malformed.json", "--strict"])
         self.assertEqual(r3_strict.returncode, 1)
 
     def test_stdin_and_file_output(self) -> None:
-        sample_text = (ROOT / "samples/single_us_treasury.json").read_text(encoding="utf-8")
+        sample_text = (ROOT / "src/bond_engine/samples/single_us_treasury.json").read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as tmp:
             out_file = Path(tmp) / "out.json"
             proc = self._run_cli(["--input", "-", "--output", str(out_file), "--summary"], stdin_data=sample_text)
@@ -105,7 +105,7 @@ class TestCLIIntegration(unittest.TestCase):
         samples = json.loads(body.decode("utf-8"))
         self.assertIn("single_us_treasury.json", samples)
 
-        payload = (ROOT / "samples/single_us_treasury.json").read_bytes()
+        payload = (ROOT / "src/bond_engine/samples/single_us_treasury.json").read_bytes()
         status, _, body = dispatch_http_request("POST", "/api/evaluate", payload)
         self.assertEqual(status, 200)
         data = json.loads(body.decode("utf-8"))

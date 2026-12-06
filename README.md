@@ -40,7 +40,7 @@ Run from a clean repository checkout (executes in ~20 seconds, well under the 3-
 make run
 ```
 
-This runs the CLI on all three sample payloads (`samples/single_us_treasury.json`, `samples/batch_mixed_conventions.json`, and `samples/batch_with_malformed.json` with `--workers 2 --summary --pretty`) and executes the full automated test suite (`python3 -m unittest discover -s tests -v`).
+This runs the CLI on all three sample payloads (`src/bond_engine/samples/single_us_treasury.json`, `src/bond_engine/samples/batch_mixed_conventions.json`, and `src/bond_engine/samples/batch_with_malformed.json` with `--workers 2 --summary --pretty`) and executes the full automated test suite (`python3 -m unittest discover -s tests -v`).
 
 Alternative container invocation:
 
@@ -81,10 +81,10 @@ The CLI accepts a single request JSON object, a JSON array of requests, or `{"re
 
 ## Sample Input & Output
 
-Sample input (`samples/single_us_treasury.json`) prices a 5Y 4.50% semi-annual `ACT_ACT_ISDA` US Treasury against a continuous zero curve with a log-linear demand schedule:
+Sample input (`src/bond_engine/samples/single_us_treasury.json`) prices a 5Y 4.50% semi-annual `ACT_ACT_ISDA` US Treasury against a continuous zero curve with a log-linear demand schedule:
 
 ```bash
-PYTHONPATH=src python3 -m bond_engine.cli --input samples/single_us_treasury.json --summary --pretty
+PYTHONPATH=src python3 -m bond_engine.cli --input src/bond_engine/samples/single_us_treasury.json --summary --pretty
 ```
 
 Measured output excerpt:
@@ -145,14 +145,6 @@ Measured benchmark results (CPython 3.14.6, macOS 15.5 arm64, 8 vCPU, `workers=4
 ├── SUBMISSION.md
 ├── pyproject.toml
 ├── uv.lock
-├── benchmarks/
-│   └── run_benchmark.py
-├── samples/
-│   ├── batch_mixed_conventions.json
-│   ├── batch_with_malformed.json
-│   └── single_us_treasury.json
-├── scripts/
-│   └── verify_compliance.py
 ├── src/
 │   └── bond_engine/
 │       ├── __init__.py
@@ -168,8 +160,21 @@ Measured benchmark results (CPython 3.14.6, macOS 15.5 arm64, 8 vCPU, `workers=4
 │       ├── risk.py
 │       ├── schedule.py
 │       ├── server.py
-│       └── validation.py
+│       ├── validation.py
+│       ├── samples/
+│       │   ├── batch_mixed_conventions.json
+│       │   ├── batch_with_malformed.json
+│       │   └── single_us_treasury.json
+│       └── ui/
+│           ├── api.js
+│           ├── app.js
+│           ├── charts.js
+│           ├── components.js
+│           ├── index.html
+│           └── styles.css
 └── tests/
+    ├── benchmark.py
+    ├── verify_compliance.py
     ├── test_adversarial.py
     ├── test_batch_concurrency.py
     ├── test_calendar.py

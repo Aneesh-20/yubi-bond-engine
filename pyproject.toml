@@ -17,4 +17,4 @@ bond-engine = "bond_engine.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-bond_engine = ["ui/*"]
+bond_engine = ["ui/*", "samples/*"]

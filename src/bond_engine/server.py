@@ -16,7 +16,7 @@ from bond_engine.models import HUNDRED, ONE, ZERO, decimal_ctx, format_price, fo
 from bond_engine.pricing import price_and_derivative_from_yield, price_bond_core
 from bond_engine.validation import loads_decimal_json, parse_valuation_request
 
-_SAMPLES_DIR = Path(__file__).resolve().parent.parent.parent / "samples"
+_SAMPLES_DIR = Path(__file__).resolve().parent / "samples"
 _UI_DIR = Path(__file__).resolve().parent / "ui"
 
 _ASSET_TYPES = {

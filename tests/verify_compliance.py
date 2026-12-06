@@ -27,9 +27,11 @@ REQUIRED_PATHS = [
     "tests/test_adversarial.py",
     "tests/test_batch_concurrency.py",
     "tests/test_cli_integration.py",
-    "samples/single_us_treasury.json",
-    "samples/batch_mixed_conventions.json",
-    "samples/batch_with_malformed.json",
+    "src/bond_engine/samples/single_us_treasury.json",
+    "src/bond_engine/samples/batch_mixed_conventions.json",
+    "src/bond_engine/samples/batch_with_malformed.json",
+    "tests/benchmark.py",
+    "tests/verify_compliance.py",
 ]
 
 REQUIRED_SUBMISSION_SECTIONS = [
@@ -88,7 +90,6 @@ def main() -> int:
         ROOT / "Makefile",
         *(ROOT / "src" / "bond_engine").glob("*.py"),
         *(ROOT / "tests").glob("*.py"),
-        *(ROOT / "benchmarks").glob("*.py"),
     ]
     for fpath in scan_files:
         content = fpath.read_text(encoding="utf-8")
