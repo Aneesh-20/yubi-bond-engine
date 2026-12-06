@@ -2,7 +2,7 @@ Submission Header: Problem 1 - High-Precision Bond Pricing Engine
 Candidate Name: ANEESH THUMMALA NARENDARAN
 Institution & Roll Identifier: VIT-AP | 23BCE9311
 GitHub Repository Link: https://github.com/Aneesh-20/yubi-bond-engine
-Target Commit Hash: [Exact 7-to-40 character SHA]
+Target Commit Hash: 5a6c35362257ceb40fe2e8c801ce7baae408e1c8
 
 ## 1. Problem Definition
 Institutional bond pricing demands exact calendar rules, day-count conventions, arbitrage-checked curves, bounded yield solving, and strict separation of yield sensitivity from demand elasticity. Binary `float64` introduces cent-level drift, negative-zero artifacts, and finite-difference cancellation in convexity. Our engine guarantees deterministic 50-digit decimal pricing, batch error isolation, and explicit rejection of incoherent term sheets or arbitrage-violating market data.
