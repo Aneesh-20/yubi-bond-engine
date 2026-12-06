@@ -49,6 +49,23 @@ def compute_risk_metrics(request: ValuationRequest, core: PricingCoreOutput) -> 
             for cf in core.future_cashflows
         )
 
+        # Guard central bump step `h` against crossing compounding singularity floor
+        domain_floor: Decimal | None = None
+        if comp == CompoundingConvention.ANNUAL:
+            domain_floor = -ONE
+        elif comp == CompoundingConvention.PERIODIC:
+            domain_floor = -Decimal(freq)
+        elif comp == CompoundingConvention.SIMPLE:
+            max_t = max((t for t, _ in timed), default=ZERO)
+            if max_t > ZERO:
+                domain_floor = -ONE / max_t
+
+        if domain_floor is not None and (y - h) <= domain_floor:
+            margin = y - domain_floor
+            if margin <= ZERO:
+                raise PricingError(f"Yield {y} is at/below compounding singularity floor {domain_floor}.", field="yield")
+            h = margin / Decimal("2")
+
         p_0, _ = _price_and_derivative_precomputed(timed, y, comp, freq)
         p_up, _ = _price_and_derivative_precomputed(timed, y + h, comp, freq)
         p_dn, _ = _price_and_derivative_precomputed(timed, y - h, comp, freq)

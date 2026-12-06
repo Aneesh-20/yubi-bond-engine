@@ -247,6 +247,91 @@ class TestAdversarialCases(unittest.TestCase):
         self.assertEqual(res_zc.status, "ERROR")
         self.assertEqual(res_zc.error["code"], "VALIDATION_ERROR")
 
+        # Invalid solver tolerances / max_iterations / bump_bps rejected at validation boundary
+        for bad_solver in (
+            {"max_iterations": 0},
+            {"price_tolerance": "0"},
+            {"yield_tolerance": "-1e-8"},
+        ):
+            res_bad_s = evaluate_raw_request(
+                {
+                    "request_id": "BAD_SOLVER",
+                    "instrument": {
+                        "instrument_id": "X",
+                        "face_value": "1000",
+                        "coupon_rate": "0.05",
+                        "frequency": "ANNUAL",
+                        "issue_date": "2026-01-15",
+                        "maturity_date": "2028-01-15",
+                        "day_count": "ACT_365_FIXED",
+                    },
+                    "market_data": {"valuation_date": "2026-01-15", "market_yield": "0.05"},
+                    "solver_config": bad_solver,
+                }
+            )
+            self.assertEqual(res_bad_s.status, "ERROR")
+            self.assertEqual(res_bad_s.error["code"], "VALIDATION_ERROR")
+
+    def test_near_singularity_negative_yield_risk_and_simple_compounding(self) -> None:
+        from bond_engine.models import CompoundingConvention
+
+        inst = BondInstrument(
+            instrument_id="NEAR_FLOOR",
+            face_value=Decimal("1000"),
+            coupon_rate=Decimal("0"),
+            frequency=Frequency.ZERO,
+            issue_date=date(2026, 1, 15),
+            dated_date=date(2026, 1, 15),
+            maturity_date=date(2027, 1, 15),
+            day_count=DayCountConvention.ACT_365_FIXED,
+            business_day_convention=BusinessDayConvention.UNADJUSTED,
+        )
+        # Annual yield -0.99995 is within 0.5 bps of -1.0 singularity; central bump shrinks safely
+        res_floor = evaluate_request(
+            ValuationRequest(
+                request_id="FLOOR_RISK",
+                instrument=inst,
+                market_data=MarketData(
+                    valuation_date=date(2026, 1, 15),
+                    settlement_date=date(2026, 1, 15),
+                    market_yield=Decimal("-0.99995"),
+                ),
+                yield_compounding=CompoundingConvention.ANNUAL,
+            )
+        )
+        assert res_floor.risk is not None
+        self.assertGreater(res_floor.risk.dv01, Decimal("0"))
+        self.assertGreater(res_floor.risk.convexity, Decimal("0"))
+
+        # SIMPLE compounding pricing + YTM round-trip + Macaulay duration
+        res_simple = evaluate_request(
+            ValuationRequest(
+                request_id="SIMPLE_RT",
+                instrument=inst,
+                market_data=MarketData(
+                    valuation_date=date(2026, 1, 15),
+                    settlement_date=date(2026, 1, 15),
+                    market_yield=Decimal("0.0625"),
+                ),
+                yield_compounding=CompoundingConvention.SIMPLE,
+            )
+        )
+        assert res_simple.risk is not None
+        self.assertEqual(res_simple.risk.macaulay_duration, Decimal("1.0000000000"))
+        solved = evaluate_request(
+            ValuationRequest(
+                request_id="SIMPLE_SOLVE",
+                instrument=inst,
+                market_data=MarketData(
+                    valuation_date=date(2026, 1, 15),
+                    settlement_date=date(2026, 1, 15),
+                    market_price=res_simple.clean_price_per_100,
+                ),
+                yield_compounding=CompoundingConvention.SIMPLE,
+            )
+        )
+        self.assertTrue(abs(solved.yield_to_maturity - Decimal("0.0625")) <= Decimal("1e-9"))
+
 
 if __name__ == "__main__":
     unittest.main()

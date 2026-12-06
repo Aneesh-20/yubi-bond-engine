@@ -118,7 +118,7 @@ Every invalid request returns `{"request_id": "...", "status": "ERROR", "error":
 ## Test, Benchmark & Compliance Commands
 
 ```bash
-make test         # Run all 37 unit, golden, property/fuzz, adversarial, concurrency & CLI tests
+make test         # Run all 38 unit, golden, property/fuzz, adversarial, concurrency & CLI tests
 make bench        # Run seeded benchmark (seed=20261205, 5 trials x 400 bonds + 800-bond burst, 4 workers)
 make compliance   # Verify required deliverables, SUBMISSION.md <= 800 words, zero placeholders, tests & make run
 ```

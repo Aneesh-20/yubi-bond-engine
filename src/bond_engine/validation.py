@@ -442,8 +442,16 @@ def parse_valuation_request(raw: Any) -> tuple[ValuationRequest, bool]:
             "solver_config.allow_negative_yields",
         ),
     )
+    if solver_config.price_tolerance <= ZERO:
+        raise ValidationError("solver_config.price_tolerance must be > 0.", field="solver_config.price_tolerance")
+    if solver_config.yield_tolerance <= ZERO:
+        raise ValidationError("solver_config.yield_tolerance must be > 0.", field="solver_config.yield_tolerance")
+    if solver_config.max_iterations < 1 or solver_config.max_iterations > 10000:
+        raise ValidationError("solver_config.max_iterations must lie in [1, 10000].", field="solver_config.max_iterations")
 
     bump_bps = to_decimal(data.get("bump_bps", "1"), "bump_bps")
+    if bump_bps <= ZERO:
+        raise ValidationError("bump_bps must be > 0.", field="bump_bps")
 
     return (
         ValuationRequest(
