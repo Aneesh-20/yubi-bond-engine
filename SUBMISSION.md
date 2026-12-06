@@ -16,8 +16,8 @@ Users submit single or batch JSON requests via CLI or optional local HTTP UI:
 
 **Trade-off**: Pure Python 3.14 stdlib (`_decimal` C `libmpdec`, zero external runtime deps) prioritizes build determinism and decimal exactness over raw float speed.
 
-## 3. User Interface Design
-The primary interface is a non-interactive JSON CLI (`--input`, `--output`, `--workers`, `--summary`, `--pretty`, `--strict`) emitting fixed-scale decimal strings and a tabular summary. A secondary zero-dependency HTTP UI (`bond_engine.server` on `http://127.0.0.1:8000`) provides sample loaders, live JSON evaluation, summary cards, and error diagnostics.
+## 3. User Interface Design wherever applicable
+The primary interface is a non-interactive JSON CLI (`--input`, `--output`, `--workers`, `--summary`, `--pretty`, `--strict`) emitting fixed-scale decimal strings and a tabular summary. A secondary zero-dependency HTTP UI (`bond_engine.server` on `http://127.0.0.1:8000`) provides a four-section term-sheet builder, KPI cards, Price–Yield/Shock/Cash-Flow SVG charts, Schedule & Batch tables, and JSON inspection.
 
 ## 4. System Architecture & Technical Approach
 Domain models (`models.py`) are frozen `@dataclass(frozen=True, slots=True)` records. Arithmetic runs inside an isolated 50-digit `Decimal` context (`decimal_ctx`), rounding via `ROUND_HALF_UP` at domain boundaries (8 dp money/prices/DV01, 10 dp rates/yields/durations/elasticity, 6 dp quantities).
@@ -35,7 +35,7 @@ Guaranteed invariants:
 - Tested edge cases: century leap boundaries (`1900`, `2000`, `2100`), Feb 29 EOM, all stub styles, 100-year monthly bonds (1,200 flows), negative yields, unsolvable brackets, stale/arbitrage curves, 10-day holiday wraps, and poisoned batch items.
 
 ## 6. Empirical Benchmarks & Performance Metrics
-Environment: CPython 3.14.6, macOS 15.5 arm64 (8 vCPU), `seed=20261205`, 5 trials × 400 mixed bonds (1Y–30Y, all 5 day-counts, curves/yields/price-to-YTM/elasticity) + 800-bond burst (`[20, 80, 200, 400, 100]`):
+Environment: CPython 3.14.6, macOS 15.5 arm64 (8 vCPU), `seed=20261205`, 5 trials × 400 mixed bonds (2Y–30Y original tenor, all 5 day-counts, curves/yields/price-to-YTM/elasticity) + 800-bond burst (`[20, 80, 200, 400, 100]`):
 - **Single Latency**: `p50=6.00 ms`, `p95=61.77 ms`, `p99=138.17 ms`, `mean=16.01 ms`.
 - **Steady Throughput**: `61.82 bonds/s` (`workers=1`, stdev `1.39`) -> `236.11 bonds/s` (`workers=4`, stdev `8.98`, **3.82× speedup**).
 - **Burst Workload**: `70.59 bonds/s` (`workers=1`) -> `196.41 bonds/s` (`workers=4`).
@@ -46,7 +46,7 @@ Using 50-digit `Decimal` instead of `float64` trades raw arithmetic throughput f
 **10× Bottleneck & Remediation**: At 10× scale (~2,500+ bonds/s), bottlenecks are per-bond `Decimal ** Decimal` loops on long schedules, JSON parsing, and per-call pool creation. Remediation: persistent worker pool, curve-grouped discount-factor caching, and moving hot DCF/Newton loops into a C/Rust `libmpdec` extension.
 
 ## 8. AI Assistance Audit Log (Mandatory)
-- **AI Utility**: Antigravity (Gemini 4 Hydrogen (High)) assisted with architecture, code, tests, and documentation.
+- **AI Utility**: Antigravity AI assistant (Gemini) assisted with architecture, code, tests, and documentation.
 - **Concrete Flaws Diagnosed & Fixed**:
   1. *Scale-stripping zero normalization*: `normalize_zero` returned `Decimal("0")` whenever `value == 0`, stripping `"0.00000000"` scale on zero principal flows; fixed to negate only signed `-0`.
   2. *Shadowed import bug*: Adding precomputed times in `risk.py` left a stale local `from bond_engine.daycount import day_count_fraction` in an `else` branch, causing `NameError`; removed the shadowed import.

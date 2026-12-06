@@ -60,8 +60,26 @@ FORBIDDEN_PLACEHOLDERS = [
 ]
 
 
+ALLOWED_ROOT_ENTRIES = {
+    ".git",
+    ".gitignore",
+    "Dockerfile",
+    "Makefile",
+    "README.md",
+    "SUBMISSION.md",
+    "pyproject.toml",
+    "src",
+    "tests",
+    "uv.lock",
+}
+
+
 def main() -> int:
     errors: list[str] = []
+
+    for entry in ROOT.iterdir():
+        if entry.name not in ALLOWED_ROOT_ENTRIES:
+            errors.append(f"Unexpected root entry outside challenge layout: {entry.name}")
 
     for rel in REQUIRED_PATHS:
         if not (ROOT / rel).exists():

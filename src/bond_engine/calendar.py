@@ -218,7 +218,7 @@ def adjust_business_day(d: date, convention: BusinessDayConvention, calendar: Ca
 
 
 def shift_business_days(d: date, business_days: int, calendar: CalendarSpec) -> date:
-    """Advance or rewind date d by N business days (0 adjusts only if non-business day? No, T+0 stays d if business day else following)."""
+    """Advance or rewind date d by N business days; T+0 returns d if business day else FOLLOWING."""
     if business_days < 0:
         step = -1
         remaining = -business_days
